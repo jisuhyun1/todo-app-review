@@ -393,7 +393,8 @@ function renderTodos() {
       { class: 'pri-grid' },
       ...PRIORITIES.map((p) => box2('p' + p.id, p.name, p.cls, open2.filter((t) => t.priority === p.id).sort(byDue)))
     ),
-    done.length ? box2('done', '완료', 'pdone', done, { collapsible: true }) : null
+    // replaceChildren 은 null 을 "null" 글자로 넣으므로, 완료가 없으면 아예 넘기지 않음
+    ...(done.length ? [box2('done', '완료', 'pdone', done, { collapsible: true })] : [])
   );
 }
 
