@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ToDo 앱 DB 구조 (ERD)</title>
+  <style>
+    :root { --bg:#f6f5f1; --card:#fff; --text:#1f1f1d; --muted:#73726c; --border:#e2e0d8; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#171716; --card:#222220; --text:#ecebe6; --muted:#9c9b95; --border:#3a3a37; } }
+    body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, "Segoe UI", "Malgun Gothic", sans-serif; }
+    main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; overflow-x:auto; }
+    .legend { display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; color:var(--muted); margin:12px 0 24px; }
+    .sw { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:6px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    code { font-size: 13px; }
+    td:first-child { white-space: nowrap; width: 1%; }
+    button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+    a { color: #534ab7; font-size: 14px; margin-left: 8px; }
+    .card + .legend + .card { overflow-x: visible; }
+    #err { color: #c0392b; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ToDo 앱 DB 구조 (ERD)</h1>
+  <p class="sub">SQLite 파일 <code>todo.db</code> · 기준 코드: <code>server/db.js</code>, <code>server/auth.js</code> · 구조 버전 2 (로그인 포함)</p>
+
+  <p><button id="zoom" type="button" hidden>원래 크기로 보기</button> <a href="erd.svg" download>이미지(SVG) 내려받기</a></p>
+  <div class="card"><pre class="mermaid" id="erd">
+erDiagram
+  USER ||--o{ SESSION : "로그인 세션"
+  USER ||--o{ ACCOUNT : "비밀번호 해시"
+  USER ||--o{ TODOS : "소유"
+  USER ||--o{ TAGS : "소유"
+  USER ||--o{ ACTUAL_BLOCKS : "소유"
+  TODOS ||--o{ TODO_TAGS : "태그 연결"
+  TAGS ||--o{ TODO_TAGS : "분류"
+  TODOS ||--o{ PLAN_BLOCKS : "계획 배치"
+  TODOS |o--o{ ACTUAL_BLOCKS : "실제 수행"
+  PLAN_BLOCKS |o--o{ ACTUAL_BLOCKS : "계획 대비"
+  TODOS ||--o{ V_PLANNED_TODO_DAYS : "마감일 기준"
+  PLAN_BLOCKS ||--o{ V_PLANNED_TODO_DAYS : "계획 날짜 기준"
+  V_PLANNED_TODO_DAYS ||--o{ V_COMPLETION_DAILY : "날짜별 집계"
+  USER {
+    text id PK
+    text name "이름"
+    text email UK "이메일"
+    int emailVerified "인증 여부"
+    text image "미사용"
+    date createdAt
+    date updatedAt
+  }
+  SESSION {
+    text id PK
+    text userId FK
+    text token UK "세션 토큰"
+    date expiresAt "만료 시각"
+    text ipAddress
+    text userAgent
+  }
+  ACCOUNT {
+    text id PK
+    text userId FK
+    text accountId
+    text providerId "credential"
+    text password "해시된 비밀번호"
+  }
+  VERIFICATION {
+    text id PK
+    text identifier
+    text value
+    date expiresAt "현재 미사용"
+  }
+  TODOS {
+    int id PK
+    text user_id FK "소유자"
+    text title "제목"
+    text memo "메모"
+    text due_date "마감일"
+    int is_done "완료 여부"
+    text done_at "완료 시각"
+    text created_at
+    text updated_at
+  }
+  TAGS {
+    int id PK
+    text user_id FK "소유자"
+    text name "사용자별 중복 불가"
+    text color "표시 색"
+  }
+  TODO_TAGS {
+    int todo_id PK,FK
+    int tag_id PK,FK
+  }
+  PLAN_BLOCKS {
+    int id PK
+    int todo_id FK "할 일"
+    text plan_date "날짜"
+    int start_min "시작 분 0~1439"
+    int end_min "끝 분 1~1440"
+  }
+  ACTUAL_BLOCKS {
+    int id PK
+    text user_id FK "소유자"
+    int todo_id FK "선택"
+    int plan_block_id FK "선택"
+    text title "실제로 한 일"
+    text act_date "날짜"
+    int start_min "시작 분"
+    int end_min "끝 분"
+    text memo "메모"
+  }
+  V_PLANNED_TODO_DAYS {
+    int todo_id "할 일"
+    text user_id "소유자"
+    text day "계획된 날"
+  }
+  V_COMPLETION_DAILY {
+    text user_id "소유자"
+    text day "날짜"
+    int planned "계획 수"
+    int done "완료 수"
+  }
+  </pre><p id="err"></p></div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:#cecbf6"></i>로그인 표 (Better Auth가 관리)</span>
+    <span><i class="sw" style="background:#9fe1cb"></i>앱 데이터 표</span>
+    <span><i class="sw" style="background:#fac775"></i>계산용 뷰 (저장 안 함)</span>
+    <span>||--o{ : 1 대 여러 개</span>
+    <span>|o--o{ : 비워 둘 수 있는 연결</span>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>표 / 뷰</th><th>역할</th><th>지우면</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td>사용자 (이름·이메일)</td><td>그 사람의 모든 데이터가 함께 지워짐</td></tr>
+        <tr><td><code>session</code></td><td>로그인 상태 (30일 유지)</td><td>로그아웃 처리됨</td></tr>
+        <tr><td><code>account</code></td><td>로그인 수단, 해시된 비밀번호</td><td>—</td></tr>
+        <tr><td><code>verification</code></td><td>인증 코드 (현재 미사용)</td><td>—</td></tr>
+        <tr><td><code>todos</code></td><td>할 일 본체, 마감일, 완료 여부</td><td>태그 연결·계획 칸은 함께 삭제, 실제 기록은 연결만 비움</td></tr>
+        <tr><td><code>tags</code></td><td>사용자별 태그</td><td>태그 연결 함께 삭제 (안 쓰는 태그는 자동 정리)</td></tr>
+        <tr><td><code>todo_tags</code></td><td>할 일 ↔ 태그 연결</td><td>—</td></tr>
+        <tr><td><code>plan_blocks</code></td><td>계획 시간표 (원형 바깥 고리)</td><td>연결된 실제 기록은 연결만 비움</td></tr>
+        <tr><td><code>actual_blocks</code></td><td>실제로 한 일 (원형 안쪽 고리)</td><td>—</td></tr>
+        <tr><td><code>v_planned_todo_days</code></td><td>할 일이 계획된 날 (마감일 또는 계획 날짜)</td><td>계산용 뷰</td></tr>
+        <tr><td><code>v_completion_daily</code></td><td>날짜별 계획 수·완료 수 → 주간·월간 이행률</td><td>계산용 뷰</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<!-- 그림 도구: 먼저 프로젝트에 설치된 파일(인터넷 없이 동작), 없으면 인터넷에서 불러옴 -->
+<script src="../node_modules/mermaid/dist/mermaid.min.js"></script>
+<script>
+  function loadFromCdn() {
+    return new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+      s.onload = ok;
+      s.onerror = fail;
+      document.head.append(s);
+    });
+  }
+  (async () => {
+    try {
+      if (!window.mermaid) await loadFromCdn();
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: dark ? 'dark' : 'default',
+        securityLevel: 'strict',
+        htmlLabels: false, // 이미지(SVG)로 저장해도 글자가 보이도록
+        er: { useMaxWidth: true }, // 기본은 화면 폭에 맞춤 (버튼으로 원래 크기 전환)
+      });
+      await mermaid.run({ nodes: [document.getElementById('erd')] });
+      colorize(dark);
+      const btn = document.getElementById('zoom');
+      const svg = document.querySelector('#erd svg');
+      const fitWidth = svg.style.maxWidth;
+      btn.hidden = false;
+      btn.addEventListener('click', () => {
+        const actual = btn.dataset.mode !== 'actual';
+        svg.style.maxWidth = actual ? 'none' : fitWidth;
+        btn.dataset.mode = actual ? 'actual' : 'fit';
+        btn.textContent = actual ? '화면에 맞추기' : '원래 크기로 보기';
+      });
+    } catch (e) {
+      document.getElementById('err').textContent =
+        '구조도를 그리지 못했어요. 프로젝트 폴더에서 npm install 을 실행했는지 확인해 주세요.';
+    }
+  })();
+
+  // 표 종류별로 머리글 색을 구분합니다.
+  function colorize(dark) {
+    const auth = ['USER', 'SESSION', 'ACCOUNT', 'VERIFICATION'];
+    const view = ['V_PLANNED_TODO_DAYS', 'V_COMPLETION_DAILY'];
+    const fill = { auth: '#cecbf6', view: '#fac775', app: '#9fe1cb' };
+    document.querySelectorAll('#erd svg g[id*="entity-"]').forEach((g) => {
+      const name = (g.id.match(/entity-([A-Z_]+)/) || [])[1] || '';
+      const kind = auth.includes(name) ? 'auth' : view.includes(name) ? 'view' : 'app';
+      const box = g.querySelector('path, rect');
+      if (box) box.style.cssText += `;fill:${fill[kind]};fill-opacity:${dark ? 0.35 : 0.55}`;
+    });
+  }
+</script>
+</body>
+</html>

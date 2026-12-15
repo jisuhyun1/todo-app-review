@@ -1,0 +1,22 @@
+{
+  "name": "local-todo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "내 컴퓨터에서 도는 ToDo 앱 (SQLite + Express)",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.30",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "mermaid": "^11.17.2"
+  }
+}

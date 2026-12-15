@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>나의 ToDo</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- 로그인 / 회원가입 (처리는 백엔드의 인증 라이브러리가 담당) -->
+  <section id="auth" class="auth" hidden>
+    <div class="auth-card">
+      <div class="brand brand-lg"><span class="logo" aria-hidden="true">✓</span>나의 ToDo</div>
+      <h2 id="auth-title">로그인</h2>
+      <form id="auth-form" novalidate>
+        <input id="au-name" placeholder="이름" maxlength="50" autocomplete="name" hidden />
+        <input id="au-email" type="email" placeholder="이메일" autocomplete="username" required />
+        <input id="au-pw" type="password" placeholder="비밀번호 (8자 이상)" autocomplete="current-password" required />
+        <p id="au-err" class="err" role="alert"></p>
+        <button class="primary" id="au-submit">로그인</button>
+      </form>
+      <p class="switch"><span id="au-q">계정이 없나요?</span> <button class="link" id="au-switch" type="button">회원가입</button></p>
+    </div>
+  </section>
+
+  <div id="shell" class="shell" hidden>
+    <!-- 왼쪽 메뉴 -->
+    <aside class="sidebar">
+      <div class="brand"><span class="logo" aria-hidden="true">✓</span>나의 ToDo</div>
+      <nav class="nav" aria-label="메뉴">
+        <button class="nav-item active" data-tab="todos" data-view="today"><span class="ico" aria-hidden="true">☀</span>오늘<span class="cnt" id="cnt-today"></span></button>
+        <button class="nav-item" data-tab="todos" data-view="week"><span class="ico" aria-hidden="true">7</span>다음 7일<span class="cnt" id="cnt-week"></span></button>
+        <button class="nav-item" data-tab="todos" data-view="all"><span class="ico" aria-hidden="true">≡</span>전체<span class="cnt" id="cnt-all"></span></button>
+        <button class="nav-item" data-tab="todos" data-view="done"><span class="ico" aria-hidden="true">✓</span>완료<span class="cnt" id="cnt-done"></span></button>
+
+        <div class="nav-title">태그</div>
+        <div id="tag-nav" class="tag-nav"></div>
+
+        <div class="nav-title">기록</div>
+        <button class="nav-item" data-tab="schedule"><span class="ico" aria-hidden="true">◔</span>시간표</button>
+        <button class="nav-item" data-tab="stats"><span class="ico" aria-hidden="true">▥</span>이행률</button>
+      </nav>
+      <div class="user-box">
+        <span class="avatar" id="user-avatar" aria-hidden="true"></span>
+        <span id="user-name" class="user-name"></span>
+        <button id="logout" class="link" type="button">로그아웃</button>
+      </div>
+    </aside>
+
+    <main id="app" class="main">
+      <!-- 할 일 -->
+      <section id="tab-todos" class="panel">
+        <header class="page-head">
+          <div>
+            <h1 id="view-title">오늘</h1>
+            <p id="view-sub" class="sub"></p>
+          </div>
+          <input id="q" type="search" class="search" placeholder="검색 (제목·메모·태그)" />
+        </header>
+
+        <form id="todo-form" class="quick-add" autocomplete="off">
+          <div class="qa-row">
+            <span class="qa-plus" aria-hidden="true">+</span>
+            <input id="f-title" placeholder="할 일을 입력하고 Enter" maxlength="200" aria-label="할 일 제목" />
+            <button type="submit" id="f-submit" class="primary small">추가</button>
+          </div>
+          <div class="qa-extra">
+            <label class="qa-field"><span>마감일</span><input id="f-due" type="date" /></label>
+            <label class="qa-field grow"><span>태그</span><input id="f-tags" placeholder="쉼표로 구분 (예: 공부, 학교)" /></label>
+            <label class="qa-field full"><span>메모</span><input id="f-memo" placeholder="메모 (선택)" maxlength="2000" /></label>
+            <button type="button" id="f-cancel" class="ghost small" hidden>편집 취소</button>
+          </div>
+        </form>
+
+        <p id="filter-note" class="filter-note" role="status" hidden></p>
+        <div id="todo-groups" class="groups"></div>
+      </section>
+
+      <!-- 시간표 -->
+      <section id="tab-schedule" class="panel" hidden>
+        <header class="page-head">
+          <div>
+            <h1>시간표</h1>
+            <p class="sub">계획한 시간과 실제로 한 시간을 하루 원 위에서 비교해요.</p>
+          </div>
+          <div class="date-nav">
+            <button id="d-prev" class="ghost icon" aria-label="이전 날">‹</button>
+            <input id="d-date" type="date" />
+            <button id="d-next" class="ghost icon" aria-label="다음 날">›</button>
+            <button id="d-today" class="ghost">오늘</button>
+          </div>
+        </header>
+
+        <div class="schedule-grid">
+          <div class="card clock-card">
+            <svg id="clock" viewBox="-12 -4 344 328" role="img" aria-label="원형 계획표"></svg>
+            <div class="legend">
+              <span><i class="sw plan"></i>바깥: 계획</span>
+              <span><i class="sw actual"></i>안쪽: 실제</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>계획 시간표</h2>
+            <form id="plan-form" class="row-form">
+              <select id="p-todo" required><option value="">할 일 선택</option></select>
+              <input id="p-start" type="time" required aria-label="시작" />
+              <span class="tilde">~</span>
+              <input id="p-end" type="time" required aria-label="끝" />
+              <button class="primary small">추가</button>
+            </form>
+            <ul id="plan-list" class="block-list"></ul>
+          </div>
+
+          <div class="card">
+            <h2>실제 시간표</h2>
+            <form id="actual-form" class="row-form">
+              <select id="a-plan"><option value="">계획과 연결 안 함</option></select>
+              <input id="a-title" placeholder="실제로 한 일" maxlength="200" />
+              <input id="a-start" type="time" required aria-label="시작" />
+              <span class="tilde">~</span>
+              <input id="a-end" type="time" required aria-label="끝" />
+              <button class="primary small">기록</button>
+            </form>
+            <ul id="actual-list" class="block-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 이행률 -->
+      <section id="tab-stats" class="panel" hidden>
+        <header class="page-head">
+          <div>
+            <h1>이행률</h1>
+            <p class="sub">완료한 할 일 ÷ 그 기간에 계획된 할 일 (마감일이 그 기간이거나 그 기간 계획 시간표에 있는 할 일)</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="stat-head">
+            <h2>주간</h2>
+            <div class="date-nav">
+              <button id="w-prev" class="ghost icon" aria-label="이전 주">‹</button>
+              <span id="w-label" class="range"></span>
+              <button id="w-next" class="ghost icon" aria-label="다음 주">›</button>
+            </div>
+          </div>
+          <div id="w-metrics" class="metrics"></div>
+          <div id="w-bars" class="bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="stat-head">
+            <h2>월간</h2>
+            <div class="date-nav">
+              <button id="m-prev" class="ghost icon" aria-label="이전 달">‹</button>
+              <span id="m-label" class="range"></span>
+              <button id="m-next" class="ghost icon" aria-label="다음 달">›</button>
+            </div>
+          </div>
+          <div id="m-metrics" class="metrics"></div>
+          <div id="m-cal" class="cal"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
