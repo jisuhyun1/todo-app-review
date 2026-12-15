@@ -139,7 +139,7 @@ button.link:hover { color: var(--sky-strong); }
 .todo { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .todo:last-child { border-bottom: none; }
 .todo:hover { background: var(--sky-50); }
-.todo .check { appearance: none; width: 20px; height: 20px; margin: 2px 0 0; border: 2px solid var(--sky-200); border-radius: 50%; cursor: pointer; display: grid; place-items: center; background: var(--surface); transition: all .15s; }
+.todo .check { appearance: none; flex: none; box-sizing: border-box; width: 20px; height: 20px; min-width: 20px; aspect-ratio: 1 / 1; margin: 2px 0 0; padding: 0; border: 2px solid var(--sky-200); border-radius: 4px; cursor: pointer; display: grid; place-items: center; background: var(--surface); transition: all .15s; }
 .todo .check:hover { border-color: var(--sky); background: var(--sky-50); }
 .todo .check:checked { background: var(--sky); border-color: var(--sky); }
 .todo .check:checked::after { content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
