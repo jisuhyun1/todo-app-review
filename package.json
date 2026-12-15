@@ -2,7 +2,7 @@
   "name": "local-todo",
   "version": "1.0.0",
   "private": true,
-  "description": "내 컴퓨터에서 도는 ToDo 앱 (SQLite + Express)",
+  "description": "ToDo 앱 (Express 백엔드 + Supabase 저장, RLS 적용)",
   "type": "module",
   "main": "server/index.js",
   "scripts": {
@@ -13,7 +13,7 @@
     "node": ">=22.13"
   },
   "dependencies": {
-    "better-auth": "^1.7.30",
+    "@supabase/supabase-js": "^2.120.1",
     "express": "^5.3.0"
   },
   "devDependencies": {

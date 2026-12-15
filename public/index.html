@@ -37,7 +37,7 @@
         <div id="tag-nav" class="tag-nav"></div>
 
         <div class="nav-title">기록</div>
-        <button class="nav-item" data-tab="schedule"><span class="ico" aria-hidden="true">◔</span>시간표</button>
+        <button class="nav-item" data-tab="timetable"><span class="ico" aria-hidden="true">◔</span>시간표</button>
         <button class="nav-item" data-tab="stats"><span class="ico" aria-hidden="true">▥</span>이행률</button>
       </nav>
       <div class="user-box">
@@ -58,17 +58,25 @@
           <input id="q" type="search" class="search" placeholder="검색 (제목·메모·태그)" />
         </header>
 
-        <form id="todo-form" class="quick-add" autocomplete="off">
-          <div class="qa-row">
-            <span class="qa-plus" aria-hidden="true">+</span>
-            <input id="f-title" placeholder="할 일을 입력하고 Enter" maxlength="200" aria-label="할 일 제목" />
-            <button type="submit" id="f-submit" class="primary small">추가</button>
+        <form id="todo-form" class="todo-form card" autocomplete="off">
+          <label class="tf-field full"><span>할 일 제목</span>
+            <input id="f-title" placeholder="무엇을 해야 하나요?" maxlength="200" />
+          </label>
+          <div class="tf-field full">
+            <span id="f-pri-label">우선순위</span>
+            <div id="f-priority" class="pri-picker" role="radiogroup" aria-labelledby="f-pri-label">
+              <label class="pri p1"><input type="radio" name="priority" value="1" />매우 급함</label>
+              <label class="pri p2"><input type="radio" name="priority" value="2" />급함</label>
+              <label class="pri p3"><input type="radio" name="priority" value="3" checked />보통</label>
+              <label class="pri p4"><input type="radio" name="priority" value="4" />여유</label>
+            </div>
           </div>
-          <div class="qa-extra">
-            <label class="qa-field"><span>마감일</span><input id="f-due" type="date" /></label>
-            <label class="qa-field grow"><span>태그</span><input id="f-tags" placeholder="쉼표로 구분 (예: 공부, 학교)" /></label>
-            <label class="qa-field full"><span>메모</span><input id="f-memo" placeholder="메모 (선택)" maxlength="2000" /></label>
+          <label class="tf-field"><span>마감일</span><input id="f-due" type="date" /></label>
+          <label class="tf-field grow"><span>태그</span><input id="f-tags" placeholder="쉼표로 구분 (예: 공부, 학교)" /></label>
+          <label class="tf-field full"><span>메모</span><input id="f-memo" placeholder="메모 (선택)" maxlength="2000" /></label>
+          <div class="tf-actions">
             <button type="button" id="f-cancel" class="ghost small" hidden>편집 취소</button>
+            <button type="submit" id="f-submit" class="primary">할 일 추가</button>
           </div>
         </form>
 
@@ -76,12 +84,80 @@
         <div id="todo-groups" class="groups"></div>
       </section>
 
-      <!-- 시간표 -->
-      <section id="tab-schedule" class="panel" hidden>
+      <!-- 계획 시간표 (반복 템플릿) -->
+      <section id="tab-plans" class="panel" hidden>
+        <div class="tt-switch" role="tablist" aria-label="시간표 종류">
+          <button type="button" role="tab" data-mode="plans" class="tt-btn on" aria-selected="true">계획 시간표</button>
+          <button type="button" role="tab" data-mode="schedule" class="tt-btn" aria-selected="false">실제 시간표</button>
+        </div>
         <header class="page-head">
           <div>
-            <h1>시간표</h1>
-            <p class="sub">계획한 시간과 실제로 한 시간을 하루 원 위에서 비교해요.</p>
+            <h1>계획 시간표</h1>
+            <p class="sub">계획표마다 타이틀(이름)을 붙여 두면, 실제 시간표에서 타이틀을 골라 체크할 수 있어요.</p>
+          </div>
+        </header>
+
+        <div class="tpl-bar">
+          <div id="tpl-tabs" class="tpl-tabs" role="tablist" aria-label="계획표 목록"></div>
+          <form id="tpl-new" class="tpl-new">
+            <input id="tpl-name" placeholder="새 계획표 타이틀 (예: 평일)" maxlength="50" aria-label="새 계획표 타이틀" required />
+            <button class="primary small">+ 만들기</button>
+          </form>
+        </div>
+
+        <div id="tpl-empty" class="card empty-state" hidden>
+          <div class="big" aria-hidden="true">🗓️</div>
+          <p><b>아직 계획표가 없어요.</b></p>
+          <p class="muted">위에서 "평일", "주말"처럼 타이틀을 적고 만들기를 누르세요.</p>
+        </div>
+
+        <div id="tpl-editor" class="schedule-grid" hidden>
+          <div class="card clock-card">
+            <svg id="tpl-clock" class="clock" viewBox="-12 -4 344 328" role="img" aria-label="계획표 미리보기"></svg>
+            <div class="legend"><span><i class="sw plan"></i>계획 블록</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <input id="tpl-title" class="title-input" maxlength="50" required aria-label="계획표 타이틀" />
+              <button id="tpl-delete" class="link danger" type="button">계획표 삭제</button>
+            </div>
+
+            <h3>반복 요일</h3>
+            <div class="repeat-row">
+              <div id="tpl-days" class="day-toggles" role="group" aria-label="반복 요일"></div>
+              <div class="presets">
+                <button type="button" class="chip" data-preset="1111111">매일</button>
+                <button type="button" class="chip" data-preset="0111110">평일</button>
+                <button type="button" class="chip" data-preset="1000001">주말</button>
+                <button type="button" class="chip" data-preset="0000000">안 함</button>
+              </div>
+            </div>
+            <p id="tpl-repeat-note" class="hint"></p>
+
+            <h3>시간 블록</h3>
+            <form id="tb-form" class="row-form">
+              <input id="tb-title" placeholder="무엇을 (예: 수학 공부)" maxlength="100" required aria-label="블록 이름" />
+              <input id="tb-start" type="time" required aria-label="시작" />
+              <span class="tilde">~</span>
+              <input id="tb-end" type="time" required aria-label="끝" />
+              <button class="primary small">추가</button>
+            </form>
+            <ul id="tb-list" class="block-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 실제 시간표 (가져와서 체크) -->
+      <section id="tab-schedule" class="panel" hidden>
+        <div class="tt-switch" role="tablist" aria-label="시간표 종류">
+          <button type="button" role="tab" data-mode="plans" class="tt-btn" aria-selected="false">계획 시간표</button>
+          <button type="button" role="tab" data-mode="schedule" class="tt-btn on" aria-selected="true">실제 시간표</button>
+        </div>
+        <header class="page-head">
+          <div>
+            <h1>실제 시간표</h1>
+            <p class="sub">계획표 타이틀을 고르면 그날의 체크리스트가 나와요. 한 일에 체크하세요.</p>
           </div>
           <div class="date-nav">
             <button id="d-prev" class="ghost icon" aria-label="이전 날">‹</button>
@@ -91,38 +167,38 @@
           </div>
         </header>
 
+        <div class="import-bar card">
+          <span class="import-label">계획표 선택</span>
+          <div id="title-list" class="import-list" role="radiogroup" aria-label="계획표 타이틀"></div>
+        </div>
+
         <div class="schedule-grid">
           <div class="card clock-card">
-            <svg id="clock" viewBox="-12 -4 344 328" role="img" aria-label="원형 계획표"></svg>
+            <svg id="clock" class="clock" viewBox="-12 -4 344 328" role="img" aria-label="원형 시간표"></svg>
             <div class="legend">
               <span><i class="sw plan"></i>바깥: 계획</span>
-              <span><i class="sw actual"></i>안쪽: 실제</span>
+              <span><i class="sw actual"></i>안쪽: 실제로 한 일</span>
             </div>
           </div>
 
           <div class="card">
-            <h2>계획 시간표</h2>
-            <form id="plan-form" class="row-form">
-              <select id="p-todo" required><option value="">할 일 선택</option></select>
-              <input id="p-start" type="time" required aria-label="시작" />
-              <span class="tilde">~</span>
-              <input id="p-end" type="time" required aria-label="끝" />
-              <button class="primary small">추가</button>
-            </form>
-            <ul id="plan-list" class="block-list"></ul>
-          </div>
+            <div class="card-head">
+              <h2 id="check-title">이행 체크</h2>
+              <span id="check-rate" class="rate-pill"></span>
+            </div>
+            <div class="progress" aria-hidden="true"><div id="check-bar"></div></div>
+            <ul id="check-list" class="check-list"></ul>
+            <p id="refill" class="hint" hidden></p>
 
-          <div class="card">
-            <h2>실제 시간표</h2>
+            <h3>계획 밖에서 한 일</h3>
+            <ul id="extra-list" class="check-list"></ul>
             <form id="actual-form" class="row-form">
-              <select id="a-plan"><option value="">계획과 연결 안 함</option></select>
-              <input id="a-title" placeholder="실제로 한 일" maxlength="200" />
+              <input id="a-title" placeholder="실제로 한 일" maxlength="200" required aria-label="실제로 한 일" />
               <input id="a-start" type="time" required aria-label="시작" />
               <span class="tilde">~</span>
               <input id="a-end" type="time" required aria-label="끝" />
               <button class="primary small">기록</button>
             </form>
-            <ul id="actual-list" class="block-list"></ul>
           </div>
         </div>
       </section>
@@ -132,7 +208,7 @@
         <header class="page-head">
           <div>
             <h1>이행률</h1>
-            <p class="sub">완료한 할 일 ÷ 그 기간에 계획된 할 일 (마감일이 그 기간이거나 그 기간 계획 시간표에 있는 할 일)</p>
+            <p class="sub">(완료한 할 일 + 체크한 계획 칸) ÷ (마감일이 그 기간인 할 일 + 그 기간에 가져온 계획 칸)</p>
           </div>
         </header>
 
