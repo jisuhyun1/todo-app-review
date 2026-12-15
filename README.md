@@ -1,0 +1,77 @@
+# 나의 ToDo
+
+할 일을 **우선순위별**로 정리하고, 타이틀을 붙인 **계획 시간표**를 만들어 두었다가 날마다 **실제 시간표**에서 했는지 체크하고, **주간·월간 이행률**을 확인하는 개인용 ToDo 앱입니다.
+
+- 백엔드: Node.js + Express (`server/`)
+- 저장소: Supabase(무료 클라우드 Postgres), 로그인은 Supabase Auth, 모든 표에 RLS(행 수준 보안)
+- 화면: HTML/CSS/JavaScript (`public/`). 화면은 백엔드 API(`/api/...`)만 호출하고 Supabase를 직접 부르지 않습니다.
+- 처음 버전(커밋 `eb2a5e2`)은 내 컴퓨터의 SQLite 파일(`todo.db`)에 저장했고, 지금 버전은 Supabase에 저장합니다.
+
+자세한 요구사항과 DB 구조는 [PRD.md](PRD.md)와 [DB 구조도(ERD)](docs/erd.svg)에 있습니다.
+
+## 화면
+
+> 아래 기능 화면은 예시 데이터로 찍은 캡처입니다.
+
+| 로그인 | 할 일 (우선순위별 칸) |
+|---|---|
+| ![로그인 화면](docs/screenshots/01-login.png) | ![할 일 화면](docs/screenshots/02-todos.png) |
+
+| 계획 시간표 | 실제 시간표 |
+|---|---|
+| ![계획 시간표 화면](docs/screenshots/03-plan.png) | ![실제 시간표 화면](docs/screenshots/04-actual.png) |
+
+| 이행률 (주간·월간) |
+|---|
+| ![이행률 화면](docs/screenshots/05-stats.png) |
+
+## 작동 화면
+
+할 일을 추가하고 → **앱 서버를 껐다 켠 뒤에도 남아 있는지** → **완료 표시** → **삭제**를 저장소별로 확인한 장면입니다. 각 캡처 위쪽 노란 띠에 저장소와 단계가 적혀 있습니다.
+
+### 로컬 DB (SQLite, 커밋 `eb2a5e2`)
+
+| ① 할 일 추가 직후 | ② 서버를 껐다 켠 뒤 |
+|---|---|
+| ![로컬 DB: 추가 직후](docs/screenshots/local-1-added.png) | ![로컬 DB: 재시작 후에도 남음](docs/screenshots/local-2-after-restart.png) |
+
+| ③ 완료 표시 | ④ 삭제 |
+|---|---|
+| ![로컬 DB: 완료 표시](docs/screenshots/local-3-done.png) | ![로컬 DB: 삭제](docs/screenshots/local-4-deleted.png) |
+
+### Supabase (지금 버전)
+
+> 실제 계정으로 찍었습니다. 검색어로 확인용 할 일만 보이게 했고, 사용자 이름과 태그 이름은 가렸습니다.
+
+| ① 할 일 추가 직후 | ② 서버를 껐다 켠 뒤 |
+|---|---|
+| ![Supabase: 추가 직후](docs/screenshots/supabase-1-added.jpg) | ![Supabase: 재시작 후에도 남음](docs/screenshots/supabase-2-after-restart.jpg) |
+
+| ③ 완료 표시 | ④ 삭제 |
+|---|---|
+| ![Supabase: 완료 표시](docs/screenshots/supabase-3-done.jpg) | ![Supabase: 삭제](docs/screenshots/supabase-4-deleted.jpg) |
+
+## 확인 기록
+
+클라우드 전환과 RLS를 직접 확인한 결과를 한 줄씩 적습니다.
+
+- 클라우드 전환:
+- 클라우드 전환:
+- RLS:
+- RLS:
+
+## 실행 방법
+
+1. 패키지 설치
+   ```powershell
+   npm install
+   ```
+2. `.env.example`을 `.env`로 복사하고 Supabase 값을 채웁니다.
+   - `SUPABASE_URL`: Supabase 대시보드 → Project Settings → Data API → Project URL
+   - `SUPABASE_PUBLISHABLE_KEY`: Project Settings → API Keys의 publishable 키
+   - secret(`service_role`) 키는 넣지 않습니다. 넣으면 서버가 시작하지 않습니다.
+3. Supabase 대시보드 → SQL Editor에서 [supabase/schema.sql](supabase/schema.sql) 전체를 실행합니다.
+4. 서버를 켜고 브라우저에서 http://localhost:3000 을 엽니다.
+   ```powershell
+   npm start
+   ```
